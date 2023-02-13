@@ -22,3 +22,4 @@ endif ()
 include (${CPM_MODULE_LOCATION})
 
 include (${CMAKE_CURRENT_LIST_DIR}/GetCommonLibraries.cmake)
+include (${CMAKE_CURRENT_LIST_DIR}/BuildDoc.cmake)
