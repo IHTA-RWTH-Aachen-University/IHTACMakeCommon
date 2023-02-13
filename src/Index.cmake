@@ -2,6 +2,8 @@ cmake_minimum_required (VERSION 3.20 FATAL_ERROR)
 
 include_guard ()
 
+include (${CMAKE_CURRENT_LIST_DIR}/InitProject.cmake)
+
 # Check for CPM
 file (GLOB CPM_MODULE_LOCATION ${CMAKE_BINARY_DIR}/cmake/CPM*.cmake)
 
