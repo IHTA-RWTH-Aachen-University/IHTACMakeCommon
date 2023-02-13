@@ -66,7 +66,7 @@ macro (ihta_add_library)
 
 	# If build out of parent project, add parent folder library to parent project folder
 	if (NOT CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
-		set_property (TARGET ${IHTA_ADD_LIB_NAME} PROPERTY FOLDER ${IHTA_ADD_LIB_FOLDER})
+		set_property (TARGET ${IHTA_ADD_LIB_NAME} PROPERTY FOLDER ${IHTA_ADD_LIB_IDE_FOLDER})
 	endif ()
 
 	# Organize sources in folders
