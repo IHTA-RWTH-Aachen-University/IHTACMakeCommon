@@ -20,7 +20,7 @@ if (GrpSrcByDir_ADDED)
 	if (${patch_ok} STREQUAL "0")
 		execute_process (
 			COMMAND ${GIT_EXECUTABLE} apply --whitespace=fix
-					"${CMAKE_CURRENT_LIST_DIR}/patches/source_group_rel_path.patch"
+					"${CMAKE_CURRENT_LIST_DIR}/resources/patches/source_group_rel_path.patch"
 			RESULT_VARIABLE patch_ok
 			WORKING_DIRECTORY ${GrpSrcByDir_SOURCE_DIR}
 		)
@@ -49,7 +49,7 @@ if (PkgProj_ADDED)
 	if (${patch_ok} STREQUAL "0")
 		execute_process (
 			COMMAND ${GIT_EXECUTABLE} apply --whitespace=fix
-					"${CMAKE_CURRENT_LIST_DIR}/patches/change_install_dir.patch"
+					"${CMAKE_CURRENT_LIST_DIR}/resources/patches/change_install_dir.patch"
 			RESULT_VARIABLE patch_ok
 			WORKING_DIRECTORY ${PkgProj_SOURCE_DIR}
 		)
