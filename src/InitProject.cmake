@@ -37,4 +37,6 @@ macro (init_project)
 	if (CMAKE_GENERATOR MATCHES "Visual Studio")
 		set_property (GLOBAL PROPERTY USE_FOLDERS ON)
 	endif ()
+
+	enable_testing ()
 endmacro ()
