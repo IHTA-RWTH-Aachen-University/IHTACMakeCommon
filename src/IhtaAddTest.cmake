@@ -1,25 +1,47 @@
 include_guard ()
 
 #[=======================================================================[.rst:
-..command:: ihta_add_library
+..command:: ihta_add_test
 
-	Macro to generate doxygen documentation with custom logo and style sheet.
+	Macro to create a unit test executable target including the option to add
+	code coverage using OpenCppCoverage.
+
+	This uses catch2 and FakeIt for the unit testing and mocking respectively.
 
 	::
 
-		build_doc(
-			SOURCES <documentation-folder...>
-			[README_MAINPAGE <readme-file-for-main-page>]
-			[COLOR_STYLE <css-style-sheet>]
-			[LOGO <logo-file>]
-			[ADD_DEV_SECTION]
-			[SIDEBAR_ONLY]
+		ihta_add_test(
+			SOURCES <test-source-files...>
+			[NAME <readme-file-for-main-page>]
+			[TEST_TARGET <target-to-test>]
+			[IDE_FOLDER <folder-name-for-IDE>]
+			[COV_SOURCES <code-cov-source-dir...>]
 		)
 
-	.. variable:: SIDEBAR_ONLY
+	.. variable:: SOURCES
 
-		Specifies, that the `doxygen-awesome-css` sidebar ony style should be used.
+		Source files for the unit test application.
 
+	.. variable:: NAME
+
+		Name of the resulting unit test target. At least NAME or TEST_TARGET
+		must be given. When NAME is not given, the unit test will be named:
+		`${TEST_TARGET}UnitTest`
+
+	.. variable:: TEST_TARGET
+
+		CMake target of the library under test. At least NAME or TEST_TARGET
+		must be given.
+
+	.. variable:: IDE_FOLDER
+
+		Folder under which the unit test target will be listed in IDE's.
+		The full folder structure will be: `UnitTest/${IDE_FOLDER}`
+
+	.. variable:: COV_SOURCES
+
+		Paths to the sources of the target under test.
+		Used to filter the OpenCppCoverage output.
 
 #]=======================================================================]
 macro (ihta_add_test)
