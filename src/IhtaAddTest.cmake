@@ -91,6 +91,6 @@ macro (ihta_add_test)
 		)
 	else ()
 		# use [namespace].[class].[testname] naming
-		add_test (NAME "VANet.Global.Global" COMMAND ${IHTA_ADD_TEST_TEST_TARGET})
+		add_test (NAME "VANet.Global.Global" COMMAND ${IHTA_ADD_TEST_NAME})
 	endif ()
 endmacro ()
