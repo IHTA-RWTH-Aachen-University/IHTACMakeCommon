@@ -23,7 +23,7 @@ include_guard ()
 
 #]=======================================================================]
 macro (ihta_add_library)
-	set (options TEST_INPLACE TEST_INTERNALS)
+	set (options TEST_INTERNALS)
 	set (
 		oneValueArgs
 		NAMESPACE
@@ -74,7 +74,7 @@ macro (ihta_add_library)
 		message (FATAL_ERROR "ihta_add_library requires to set either a NAMESPACE or an IDE_FOLDER")
 	endif ()
 
-	if (IHTA_ADD_LIB_TEST_INPLACE OR IHTA_ADD_LIB_TEST_INTERNALS)
+	if (IHTA_ADD_LIB_TEST_INTERNALS)
 		set (IHTA_ADD_LIB_TARGET ${IHTA_ADD_LIB_NAME}${IHTA_ADD_LIB_OBJECT_LIB_POSTFIX})
 
 		# Create an object library
@@ -136,7 +136,7 @@ macro (ihta_add_library)
 	GroupSourcesByFolder (${IHTA_ADD_LIB_TARGET})
 
 	if (IHTA_ADD_LIB_TEST_SOURCES)
-		if (IHTA_ADD_LIB_TEST_INPLACE OR IHTA_ADD_LIB_TEST_INTERNALS)
+		if (IHTA_ADD_LIB_TEST_INTERNALS)
 			set (IHTA_ADD_LIB_TEST_TARGET ${IHTA_ADD_LIB_NAME}UnitTest)
 			ihta_add_test (
 				NAME ${IHTA_ADD_LIB_TEST_TARGET}

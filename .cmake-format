@@ -166,7 +166,6 @@ with section("parse"):
       },
       'spelling': 'ihta_add_library',
       'kwargs': {
-        'TEST_INPLACE' : 0,
         'TEST_INTERNALS' : 0,
         'NAMESPACE' : 1,
         'NAME' : 1,
