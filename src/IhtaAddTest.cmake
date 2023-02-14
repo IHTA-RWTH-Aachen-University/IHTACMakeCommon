@@ -25,7 +25,7 @@ include_guard ()
 macro (ihta_add_test)
 	set (options)
 	set (oneValueArgs NAME TEST_TARGET IDE_FOLDER)
-	set (multiValueArgs SOURCES)
+	set (multiValueArgs SOURCES COV_SOURCES)
 	cmake_parse_arguments (IHTA_ADD_TEST "${options}" "${oneValueArgs}" "${multiValueArgs}" ${ARGN})
 
 	if (NOT DEFINED IHTA_ADD_TEST_NAME)
@@ -77,13 +77,18 @@ macro (ihta_add_test)
 	set_property (TARGET ${IHTA_ADD_TEST_NAME} PROPERTY FOLDER "UnitTest/${IHTA_ADD_TEST_IDE_FOLDER}")
 
 	if (OPENCPPCOVERAGE)
-		get_target_property (IHTA_ADD_TEST_TEST_TARGET_SOURCE_DIR ${IHTA_ADD_TEST_TEST_TARGET} SOURCE_DIR)
+		if (DEFINED IHTA_ADD_TEST_TEST_TARGET)
+			get_target_property (IHTA_ADD_TEST_TEST_TARGET_SOURCE_DIR ${IHTA_ADD_TEST_TEST_TARGET} SOURCE_DIR)
+			list (APPEND IHTA_ADD_TEST_COV_SOURCES "${IHTA_ADD_TEST_TEST_TARGET_SOURCE_DIR}/include"
+				  "${IHTA_ADD_TEST_TEST_TARGET_SOURCE_DIR}/src"
+			)
+		endif ()
+
 		cpp_coverage_add_test (
 			TARGET
 			${IHTA_ADD_TEST_NAME}
 			SOURCES
-			"${IHTA_ADD_TEST_TEST_TARGET_SOURCE_DIR}/include"
-			"${IHTA_ADD_TEST_TEST_TARGET_SOURCE_DIR}/src"
+			${IHTA_ADD_TEST_COV_SOURCES}
 			EXCLUDED_SOURCES
 			"*out*"
 			"*build*"
