@@ -28,8 +28,10 @@ macro (ihta_add_test)
 	set (multiValueArgs SOURCES COV_SOURCES)
 	cmake_parse_arguments (IHTA_ADD_TEST "${options}" "${oneValueArgs}" "${multiValueArgs}" ${ARGN})
 
-	if (NOT DEFINED IHTA_ADD_TEST_NAME)
+	if (NOT DEFINED IHTA_ADD_TEST_NAME AND DEFINED IHTA_ADD_TEST_TEST_TARGET)
 		set (IHTA_ADD_TEST_NAME ${IHTA_ADD_TEST_TEST_TARGET}UnitTest)
+	elseif (NOT DEFINED IHTA_ADD_TEST_NAME AND NOT DEFINED IHTA_ADD_TEST_TEST_TARGET)
+		message (FATAL_ERROR "ihta_add_test requires the definition of either the NAME or the TEST_TARGET.")
 	endif ()
 
 	# Add required packages
