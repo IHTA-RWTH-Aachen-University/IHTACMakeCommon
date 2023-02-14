@@ -129,6 +129,17 @@ macro (ihta_add_library)
 	# Organize sources in folders
 	GroupSourcesByFolder (${IHTA_ADD_LIB_TARGET})
 
+	if (IHTA_ADD_LIB_TEST_SOURCES)
+		if (IHTA_ADD_LIB_TEST_INPLACE OR IHTA_ADD_LIB_TEST_INTERNALS)
+			message(FATAL_ERROR TODO)
+		else ()
+			ihta_add_test (
+				TEST_TARGET ${IHTA_ADD_LIB_TARGET} IDE_FOLDER ${IHTA_ADD_LIB_IDE_FOLDER} SOURCES
+				${IHTA_ADD_LIB_TEST_SOURCES}
+			)
+		endif ()
+	endif ()
+
 	if (IHTA_ADD_LIB_OUT_VAR)
 		set (${IHTA_ADD_LIB_OUT_VAR} ${IHTA_ADD_LIB_TARGET})
 	endif ()
