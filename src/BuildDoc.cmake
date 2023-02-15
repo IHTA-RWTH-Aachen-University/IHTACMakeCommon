@@ -5,6 +5,11 @@ find_package (
 	COMPONENTS dot
 	OPTIONAL_COMPONENTS mscgen dia
 )
+
+set(IHTA_CMAKE_COMMON_DOCSTYLE_LANDED ${CMAKE_CURRENT_LIST_DIR}/resources/landed.css)
+set(IHTA_CMAKE_COMMON_DOCSTYLE_RWTH ${CMAKE_CURRENT_LIST_DIR}/resources/rwth.css)
+set(IHTA_CMAKE_COMMON_DOC_LOGO ${CMAKE_CURRENT_LIST_DIR}/resources/ihta.svg)
+
 #[=======================================================================[.rst:
 ..command:: build_doc
 
@@ -104,7 +109,7 @@ macro (build_doc)
 		if (DEFINED DOXY_COLOR_STYLE)
 			list (APPEND DOXYGEN_HTML_EXTRA_STYLESHEET ${DOXY_COLOR_STYLE})
 		else ()
-			list (APPEND DOXYGEN_HTML_EXTRA_STYLESHEET ${CMAKE_CURRENT_LIST_DIR}/resources/landed.css)
+			list (APPEND DOXYGEN_HTML_EXTRA_STYLESHEET ${IHTA_CMAKE_COMMON_DOCSTYLE_LANDED})
 		endif ()
 
 		set (DOXYGEN_HTML_COLORSTYLE_HUE 209)
@@ -128,7 +133,7 @@ macro (build_doc)
 			set (DOXYGEN_PROJECT_LOGO ${DOXY_LOGO})
 			list (APPEND DOXYGEN_HTML_EXTRA_FILES ${DOXY_LOGO})
 		else ()
-			set (DOXY_LOGO ${CMAKE_CURRENT_LIST_DIR}/resources/ihta.svg)
+			set (DOXY_LOGO ${IHTA_CMAKE_COMMON_DOC_LOGO})
 			set (DOXYGEN_PROJECT_LOGO ${DOXY_LOGO})
 			list (APPEND DOXYGEN_HTML_EXTRA_FILES ${DOXY_LOGO})
 		endif ()
