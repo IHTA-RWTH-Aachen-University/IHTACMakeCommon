@@ -193,6 +193,21 @@ with section("parse"):
         'SOURCES' : '+',
         'COV_SOURCES' : '*'
       }
+    },
+    'build_doc' : {
+      'pargs' : { 
+        'nargs' : '*',
+        'flags' : [] 
+      },
+      'spelling': 'build_doc',
+      'kwargs': {
+        'SIDEBAR_ONLY' : 0,
+        'README_MAINPAGE' : 1,
+        'COLOR_STYLE' : 1,
+        'LOGO' : 1,
+        'ADD_DEV_SECTION' : 1,
+        'SOURCES' : '*'
+      }
     }
   }
 
