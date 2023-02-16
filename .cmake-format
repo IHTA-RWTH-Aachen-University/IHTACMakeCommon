@@ -175,7 +175,8 @@ with section("parse"):
         'INSTALL_INCLUDE_DIR' : 1,
         'IDE_FOLDER' : 1,
         'OBJECT_LIB_POSTFIX' : '?',
-        'OUT_VAR' : 1,
+        'OUT_LIB' : 1,
+        'OUT_TEST' : 1,
         'SOURCES' : '+',
         'TEST_SOURCES' : '*'
       }
