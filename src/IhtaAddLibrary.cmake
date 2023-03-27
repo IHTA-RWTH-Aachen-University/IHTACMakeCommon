@@ -110,9 +110,17 @@ include_guard ()
 		Optionally specify a postfix for the object library if TEST_INTERNALS is specified.
 		The default is `_object`.
 
+	.. variable:: WARNINGS_AS_ERRORS
+
+		Specifies if warnings should be treated as errors.
+
+	.. variable:: ENABLE_SANITIZERS
+
+		Specifies if Sanitizers should be added to the target.
+
 #]=======================================================================]
 macro (ihta_add_library)
-	set (options TEST_INTERNALS)
+	set (options TEST_INTERNALS WARNINGS_AS_ERRORS ENABLE_SANITIZERS)
 	set (
 		oneValueArgs
 		NAMESPACE
@@ -128,6 +136,8 @@ macro (ihta_add_library)
 	)
 	set (multiValueArgs SOURCES TEST_SOURCES)
 	cmake_parse_arguments (IHTA_ADD_LIB "${options}" "${oneValueArgs}" "${multiValueArgs}" ${ARGN})
+
+	create_helper_targets ()
 
 	if (DEFINED IHTA_ADD_LIB_LIBRARY_TYPE)
 		set (IHTA_ADD_LIB_TYPES "STATIC" "SHARED")
@@ -213,6 +223,17 @@ macro (ihta_add_library)
 
 	# Required compiler features
 	target_compile_features (${IHTA_ADD_LIB_TARGET} PUBLIC cxx_std_17)
+
+	if (IHTA_ADD_LIB_WARNINGS_AS_ERRORS)
+		target_link_libraries (${IHTA_ADD_LIB_TARGET} PRIVATE $<BUILD_INTERFACE: IHTA::warning_error_flags>)
+	else ()
+		target_link_libraries (${IHTA_ADD_LIB_TARGET} PRIVATE $<BUILD_INTERFACE: IHTA::warning_flags>)
+	endif ()
+
+	# TODO: disable this when building for release?
+	if (IHTA_ADD_LIB_ENABLE_SANITIZERS)
+		target_link_libraries (${IHTA_ADD_LIB_TARGET} PRIVATE $<BUILD_INTERFACE: IHTA::option_flags>)
+	endif ()
 
 	# If build out of parent project, add parent folder library to parent project folder
 	if (NOT CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
