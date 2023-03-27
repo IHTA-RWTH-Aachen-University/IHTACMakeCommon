@@ -207,7 +207,8 @@ with section("parse"):
         'COLOR_STYLE' : 1,
         'LOGO' : 1,
         'ADD_DEV_SECTION' : 1,
-        'SOURCES' : '*'
+        'SOURCES' : '*',
+        'NAME' : 1
       }
     }
   }
