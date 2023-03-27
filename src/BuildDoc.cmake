@@ -24,6 +24,7 @@ set(IHTA_CMAKE_COMMON_DOC_LOGO ${IHTA_CMAKE_COMMON_DOC_LOGO} PARENT_SCOPE)
 	::
 
 		build_doc(
+			NAME genDocTarget
 			SOURCES <documentation-folder...>
 			[README_MAINPAGE <readme-file-for-main-page>]
 			[COLOR_STYLE <css-style-sheet>]
@@ -31,6 +32,11 @@ set(IHTA_CMAKE_COMMON_DOC_LOGO ${IHTA_CMAKE_COMMON_DOC_LOGO} PARENT_SCOPE)
 			[ADD_DEV_SECTION]
 			[SIDEBAR_ONLY]
 		)
+
+	.. variables:: NAME
+
+		Target name for building the documentation.
+		Default is `build_doc`
 
 	.. variable:: SOURCES
 
@@ -66,9 +72,13 @@ set(IHTA_CMAKE_COMMON_DOC_LOGO ${IHTA_CMAKE_COMMON_DOC_LOGO} PARENT_SCOPE)
 #]=======================================================================]
 macro (build_doc)
 	set (options SIDEBAR_ONLY)
-	set (oneValueArgs README_MAINPAGE COLOR_STYLE LOGO ADD_DEV_SECTION)
+	set (oneValueArgs README_MAINPAGE COLOR_STYLE LOGO ADD_DEV_SECTION NAME)
 	set (multiValueArgs SOURCES)
 	cmake_parse_arguments (DOXY "${options}" "${oneValueArgs}" "${multiValueArgs}" ${ARGN})
+
+	if (NOT DOXY_NAME)
+		set (DOXY_NAME build_doc)
+	endif ()
 
 	if (DOXYGEN_FOUND)
 		CPMAddPackage (
@@ -148,9 +158,9 @@ macro (build_doc)
 			set (DOXYGEN_ENABLED_SECTIONS DEV)
 		endif ()
 
-		doxygen_add_docs (build_doc ${DOXY_SOURCES} ALL)
+		doxygen_add_docs (${DOXY_NAME} ${DOXY_SOURCES} ALL)
 
-		set_property (TARGET build_doc PROPERTY FOLDER "utils")
+		set_property (TARGET ${DOXY_NAME} PROPERTY FOLDER "utils")
 
 	endif ()
 
