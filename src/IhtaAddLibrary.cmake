@@ -230,9 +230,8 @@ macro (ihta_add_library)
 		target_link_libraries (${IHTA_ADD_LIB_TARGET} PRIVATE $<BUILD_INTERFACE: IHTA::warning_flags>)
 	endif ()
 
-	# TODO: disable this when building for release?
 	if (IHTA_ADD_LIB_ENABLE_SANITIZERS)
-		target_link_libraries (${IHTA_ADD_LIB_TARGET} PRIVATE $<BUILD_INTERFACE: IHTA::option_flags>)
+		target_link_libraries (${IHTA_ADD_LIB_TARGET} PRIVATE $<BUILD_INTERFACE:$<$<CONFIG:Debug>:IHTA::option_flags>>)
 	endif ()
 
 	# If build out of parent project, add parent folder library to parent project folder
