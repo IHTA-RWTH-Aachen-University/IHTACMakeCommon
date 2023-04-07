@@ -1,0 +1,40 @@
+include_guard ()
+
+macro (target_enable_cppcheck TARGET WARNINGS_AS_ERRORS)
+	find_program (CPPCHECK cppcheck)
+	if (CPPCHECK)
+
+		if (CMAKE_GENERATOR MATCHES ".*Visual Studio.*")
+			set (CPPCHECK_TEMPLATE "vs")
+		else ()
+			set (CPPCHECK_TEMPLATE "gcc")
+		endif ()
+
+		# Enable all warnings that are actionable by the user of this toolset style should enable the other 3, but we'll
+		# be explicit just in case
+		set (
+			CPPCHECK_CALL
+			${CPPCHECK}
+			--template=${CPPCHECK_TEMPLATE}
+			--enable=style,performance,warning,portability
+			--inline-suppr
+			# We cannot act on a bug/missing feature of cppcheck
+			--suppress=internalAstError
+			# if a file does not have an internalAstError, we get an unmatchedSuppression error
+			--suppress=unmatchedSuppression
+			--inconclusive
+		)
+
+		if (${WARNINGS_AS_ERRORS})
+			list (APPEND CPPCHECK_CALL --error-exitcode=2)
+		endif ()
+
+		if (NOT "${CMAKE_CXX_STANDARD}" STREQUAL "")
+			list (APPEND CPPCHECK_CALL --std=c++${CMAKE_CXX_STANDARD})
+		endif ()
+
+		set_target_properties (${TARGET} PROPERTIES CXX_CPPCHECK "${CPPCHECK_CALL}")
+	else ()
+		message (WARNING "cppcheck requested but executable not found")
+	endif ()
+endmacro ()
