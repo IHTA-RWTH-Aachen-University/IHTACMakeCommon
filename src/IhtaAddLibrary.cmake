@@ -118,9 +118,13 @@ include_guard ()
 
 		Specifies if Sanitizers should be added to the target.
 
+	.. variable:: ENABLE_STATIC_ANALYSIS
+
+		Specifies if static analysers should be added to the target.
+
 #]=======================================================================]
 macro (ihta_add_library)
-	set (options TEST_INTERNALS WARNINGS_AS_ERRORS ENABLE_SANITIZERS)
+	set (options TEST_INTERNALS WARNINGS_AS_ERRORS ENABLE_SANITIZERS ENABLE_STATIC_ANALYSIS)
 	set (
 		oneValueArgs
 		NAMESPACE
@@ -232,6 +236,12 @@ macro (ihta_add_library)
 
 	if (IHTA_ADD_LIB_ENABLE_SANITIZERS)
 		target_link_libraries (${IHTA_ADD_LIB_TARGET} PRIVATE $<BUILD_INTERFACE:$<$<CONFIG:Debug>:IHTA::option_flags>>)
+	endif ()
+
+	if (IHTA_ADD_LIB_ENABLE_STATIC_ANALYSIS)
+		target_enable_cppcheck (${IHTA_ADD_LIB_TARGET} IHTA_ADD_LIB_WARNINGS_AS_ERRORS)
+
+		target_enable_clang_tidy (${IHTA_ADD_LIB_TARGET} IHTA_ADD_LIB_WARNINGS_AS_ERRORS)
 	endif ()
 
 	# If build out of parent project, add parent folder library to parent project folder
