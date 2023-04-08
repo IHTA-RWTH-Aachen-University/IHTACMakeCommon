@@ -1,5 +1,18 @@
 include_guard ()
 
+#[=======================================================================[.rst:
+..command:: target_enable_cppcheck
+
+	Enable cppcheck static analyser for the given target.
+	Optionally treat warnings as errors.
+
+	The implementation is based on the implementation of https://github.com/aminya/project_options
+
+	::
+
+		target_enable_cppcheck(target_name ON)
+
+#]=======================================================================]
 macro (target_enable_cppcheck TARGET WARNINGS_AS_ERRORS)
 	find_program (CPPCHECK cppcheck)
 	if (CPPCHECK)
@@ -39,6 +52,19 @@ macro (target_enable_cppcheck TARGET WARNINGS_AS_ERRORS)
 	endif ()
 endmacro ()
 
+#[=======================================================================[.rst:
+..command:: target_enable_clang_tidy
+
+	Enable clang-tidy static analyser for the given target.
+	Optionally treat warnings as errors.
+
+	The implementation is based on the implementation of https://github.com/aminya/project_options
+
+	::
+
+		target_enable_clang_tidy(target_name ON)
+
+#]=======================================================================]
 macro (target_enable_clang_tidy TARGET WARNINGS_AS_ERRORS)
 	find_program (CLANGTIDY clang-tidy)
 	if (CLANGTIDY)
