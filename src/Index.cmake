@@ -2,6 +2,8 @@ cmake_minimum_required (VERSION 3.20 FATAL_ERROR)
 
 include_guard ()
 
+set(IHTA_CMAKE_COMMON_BASE_DIR ${CMAKE_CURRENT_LIST_DIR})
+
 include (${CMAKE_CURRENT_LIST_DIR}/InitProject.cmake)
 
 # Check for CPM
@@ -27,3 +29,4 @@ include (${CMAKE_CURRENT_LIST_DIR}/BuildDoc.cmake)
 include (${CMAKE_CURRENT_LIST_DIR}/StaticAnalysis.cmake)
 include (${CMAKE_CURRENT_LIST_DIR}/IhtaAddTest.cmake)
 include (${CMAKE_CURRENT_LIST_DIR}/IhtaAddLibrary.cmake)
+include (${CMAKE_CURRENT_LIST_DIR}/UseSharedConfigs.cmake)
