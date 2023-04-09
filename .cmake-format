@@ -176,6 +176,7 @@ with section("parse"):
                 "LOGO": 1,
                 "ADD_DEV_SECTION": 1,
                 "SOURCES": "*",
+                "NAME": 1,
             },
         },
         "create_helper_targets": {"spelling": "create_helper_targets"},
