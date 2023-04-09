@@ -138,6 +138,9 @@ with section("parse"):
             "spelling": "ihta_add_library",
             "kwargs": {
                 "TEST_INTERNALS": 0,
+                "WARNINGS_AS_ERRORS": 0,
+                "ENABLE_SANITIZERS": 0,
+                "ENABLE_STATIC_ANALYSIS": 0,
                 "NAMESPACE": 1,
                 "NAME": 1,
                 "LIBRARY_TYPE": 1,
