@@ -10,6 +10,8 @@ include_guard ()
 	- `.cmake-format`
 	are supported.
 
+	This should be called after `project` so that `PROJECT_SOURCE_DIR` is set.
+
 	::
 
 		use_shared_configs(TRUE TRUE FALSE)
@@ -28,6 +30,8 @@ include_guard ()
 
 #]=======================================================================]
 macro (use_shared_configs SHARED_CLANG_FORMAT SHARED_CMAKE_FORMAT SHARED_CLANG_TIDY)
+	set_ihta_common_base_dir ()
+
 	if (${SHARED_CLANG_TIDY})
 		file (COPY_FILE ${IHTA_CMAKE_COMMON_BASE_DIR}/resources/.clang-tidy ${PROJECT_SOURCE_DIR}/.clang-tidy
 			  ONLY_IF_DIFFERENT
