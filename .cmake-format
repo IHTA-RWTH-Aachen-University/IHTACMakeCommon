@@ -178,7 +178,8 @@ with section("parse"):
         'OUT_LIB' : 1,
         'OUT_TEST' : 1,
         'SOURCES' : '+',
-        'TEST_SOURCES' : '*'
+        'TEST_SOURCES' : '*',
+        'ADD_UNIT_TEST' : 1
       }
     },
     'ihta_add_test' : {

@@ -84,6 +84,11 @@ include_guard ()
 
 		Sources files for the optional unit test executable.
 
+	.. variable:: ADD_UNIT_TEST
+
+		If set to true, the unit test will be added.
+		Default is `FALSE`.
+
 	.. variable:: TEST_INTERNALS
 
 		Specifies if the unit test should be able to test the internals of the library.
@@ -125,6 +130,7 @@ macro (ihta_add_library)
 		OBJECT_LIB_POSTFIX
 		OUT_LIB
 		OUT_TEST
+		ADD_UNIT_TEST
 	)
 	set (multiValueArgs SOURCES TEST_SOURCES)
 	cmake_parse_arguments (IHTA_ADD_LIB "${options}" "${oneValueArgs}" "${multiValueArgs}" ${ARGN})
@@ -222,7 +228,7 @@ macro (ihta_add_library)
 	# Organize sources in folders
 	GroupSourcesByFolder (${IHTA_ADD_LIB_TARGET})
 
-	if (IHTA_ADD_LIB_TEST_SOURCES)
+	if (IHTA_ADD_LIB_TEST_SOURCES AND IHTA_ADD_LIB_ADD_UNIT_TEST)
 		set (IHTA_ADD_LIB_TEST_TARGET ${IHTA_ADD_LIB_NAME}UnitTest)
 		if (IHTA_ADD_LIB_TEST_INTERNALS)
 			ihta_add_test (
