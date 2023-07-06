@@ -148,6 +148,6 @@ macro (ihta_add_test)
 		)
 	else ()
 		# use [namespace].[class].[testname] naming
-		add_test (NAME "${IHTA_ADD_TEST_NAME}.Global.Global" COMMAND ${IHTA_ADD_TEST_NAME}) # todo fix namespace name
+		add_test (NAME "${IHTA_ADD_TEST_NAME}.Global.Global" COMMAND ${IHTA_ADD_TEST_NAME} -r junit::out=${CMAKE_CURRENT_BINARY_DIR}/result-junit.xml) # todo fix namespace name
 	endif ()
 endmacro ()
