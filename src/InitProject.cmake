@@ -17,6 +17,7 @@ include_guard ()
 #]=======================================================================]
 macro (init_project)
 	set (CMAKE_DEBUG_POSTFIX "-d")
+	set (CMAKE_EXPORT_COMPILE_COMMANDS TRUE)
 
 	# Set the install root folder if not specified by the user
 	if (CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT)
