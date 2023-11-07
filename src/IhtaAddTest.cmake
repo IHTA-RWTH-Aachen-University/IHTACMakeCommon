@@ -68,7 +68,7 @@ macro (ihta_add_test)
 		NAME catch2
 		GITHUB_REPOSITORY catchorg/Catch2
 		VERSION 3.1.0
-		OPTIONS "CATCH_INSTALL_DOCS OFF"
+		OPTIONS "CATCH_INSTALL_DOCS OFF" "BUILD_SHARED_LIBS OFF"
 	)
 
 	set_property (TARGET Catch2 Catch2WithMain PROPERTY FOLDER "external_libs")
