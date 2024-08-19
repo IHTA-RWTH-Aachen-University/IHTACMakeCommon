@@ -172,6 +172,7 @@ macro (build_doc)
 
 		if (DOXY_ADD_DEV_SECTION)
 			set (DOXYGEN_ENABLED_SECTIONS DEV)
+			set (DOXYGEN_EXTRACT_PRIVATE YES)
 		endif ()
 
 		doxygen_add_docs (${DOXY_NAME} ${DOXY_SOURCES} ALL)
