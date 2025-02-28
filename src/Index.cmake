@@ -4,7 +4,7 @@ include_guard ()
 
 include (${CMAKE_CURRENT_LIST_DIR}/InitProject.cmake)
 
-# Check for CPM set (CPM_DOWNLOAD_VERSION 0.40.5)
+# Check for CPM
 set (CPM_DOWNLOAD_VERSION 0.40.5)
 file (GLOB CPM_MODULE_LOCATIONS ${CMAKE_BINARY_DIR}/cmake/CPM*.cmake)
 
