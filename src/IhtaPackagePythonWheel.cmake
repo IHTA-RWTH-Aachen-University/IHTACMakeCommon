@@ -129,6 +129,9 @@ EXECUTABLE_PATH = Path(__file__).parent / \"$<TARGET_FILE_NAME:${PACK_WHL_TARGET
 	# make this target depend on the build target
 	add_dependencies (package_wheel_${PACK_WHL_TARGET_NAME} ${PACK_WHL_TARGET_NAME})
 
+	# put the target in an IDE folder
+	set_property (TARGET package_wheel_${PACK_WHL_TARGET_NAME} PROPERTY FOLDER "package_wheel")
+
 	if (PACK_WHL_OUTPUT_VAR)
 		set (
 			${PACK_WHL_OUTPUT_VAR}
