@@ -118,13 +118,14 @@ EXECUTABLE_PATH = Path(__file__).parent / \"$<TARGET_FILE_NAME:${PACK_WHL_TARGET
 		COMMAND ${CMAKE_COMMAND} -E copy "$<TARGET_FILE:${PACK_WHL_TARGET_NAME}>"
 				"${PACKAGE_INIT_DIR}/$<TARGET_FILE_NAME:${PACK_WHL_TARGET_NAME}>"
 		# copy all shared libraries to the package directory
-		COMMAND ${CMAKE_COMMAND} -E copy "$<TARGET_RUNTIME_DLLS:${PACK_WHL_TARGET_NAME}>" -t "${PACKAGE_INIT_DIR}"
+		COMMAND ${CMAKE_COMMAND} -E copy -t ${PACKAGE_INIT_DIR} $<TARGET_RUNTIME_DLLS:${PACK_WHL_TARGET_NAME}>
 		# Ensure wheel is installed
 		COMMAND ${Python3_EXECUTABLE} -m pip install --upgrade wheel build
 		# Build the wheel using pyproject.toml
 		COMMAND ${Python3_EXECUTABLE} -m build --wheel
 		WORKING_DIRECTORY "${PACKAGE_WORKING_DIR}"
 		COMMENT "Generating Python wheel for ${PACK_WHL_TARGET_NAME} ..."
+		COMMAND_EXPAND_LISTS
 	)
 	# make this target depend on the build target
 	add_dependencies (package_wheel_${PACK_WHL_TARGET_NAME} ${PACK_WHL_TARGET_NAME})
