@@ -37,6 +37,7 @@ include (${CMAKE_CURRENT_LIST_DIR}/GetCommonLibraries.cmake)
 include (${CMAKE_CURRENT_LIST_DIR}/BuildDoc.cmake)
 include (${CMAKE_CURRENT_LIST_DIR}/IhtaAddTest.cmake)
 include (${CMAKE_CURRENT_LIST_DIR}/IhtaAddLibrary.cmake)
+include (${CMAKE_CURRENT_LIST_DIR}/IhtaPackagePythonWheel.cmake)
 
 macro (find_package)
 
