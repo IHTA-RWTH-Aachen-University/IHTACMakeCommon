@@ -8,6 +8,11 @@ function(ihta_package_python_wheel)
         set(PACK_WHL_PACKAGE_NAME ${PACK_WHL_TARGET_NAME})
     endif()
 
+    if (NOT PACK_WHL_VERSION)
+        message(WARNING "No version specified for Python wheel package. Defaulting to 0.0.0")
+        set(PACK_WHL_VERSION "0.0.0")
+    endif()
+
     find_package(Python3 REQUIRED COMPONENTS Interpreter)
 
     set(PACKAGE_WORKING_DIR ${CMAKE_BINARY_DIR}/py_pack/${PACK_WHL_PACKAGE_NAME})
