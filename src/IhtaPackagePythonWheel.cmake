@@ -1,3 +1,31 @@
+include_guard ()
+
+#[=======================================================================[.rst:
+..command:: ihta_package_python_wheel
+
+    Macro to create a Python wheel package from a target.
+
+    ::
+
+        ihta_package_python_wheel(
+            TARGET_NAME <target-name>
+            [PACKAGE_NAME <package-name>]
+            [VERSION <package-version>]
+        )
+
+    .. variable:: TARGET_NAME
+
+        Name of the target to package.
+
+    .. variable:: PACKAGE_NAME
+
+        Name of the package. If not given, the target name will be used.
+
+    .. variable:: VERSION
+
+        Version of the package. If not given, the version will be set to `0.0.0`.
+
+#]=======================================================================]
 function(ihta_package_python_wheel)
     set(options)
     set(oneValueArgs TARGET_NAME PACKAGE_NAME VERSION)
