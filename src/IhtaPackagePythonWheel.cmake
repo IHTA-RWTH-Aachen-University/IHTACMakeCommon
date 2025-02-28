@@ -11,6 +11,7 @@ include_guard ()
 			TARGET_NAME <target-name>
 			[PACKAGE_NAME <package-name>]
 			[VERSION <package-version>]
+			[OUTPUT_VAR <output-variable-name>]
 		)
 
 	.. variable:: TARGET_NAME
@@ -25,10 +26,14 @@ include_guard ()
 
 		Version of the package. If not given, the version will be set to `0.0.0`.
 
+	.. variable:: OUTPUT_VAR
+
+		Name of the variable to store the output directory of the wheel package.
+
 #]=======================================================================]
 function (ihta_package_python_wheel)
 	set (options)
-	set (oneValueArgs TARGET_NAME PACKAGE_NAME VERSION)
+	set (oneValueArgs TARGET_NAME PACKAGE_NAME VERSION OUTPUT_VAR)
 	set (multiValueArgs)
 	cmake_parse_arguments (PACK_WHL "${options}" "${oneValueArgs}" "${multiValueArgs}" ${ARGN})
 
@@ -45,6 +50,7 @@ function (ihta_package_python_wheel)
 
 	set (PACKAGE_WORKING_DIR ${CMAKE_BINARY_DIR}/py_pack/${PACK_WHL_PACKAGE_NAME})
 	set (PACKAGE_INIT_DIR ${PACKAGE_WORKING_DIR}/src/${PACK_WHL_PACKAGE_NAME})
+	set (DIST_DIR ${PACKAGE_WORKING_DIR}/dist)
 
 	set (
 		BUILDER_PLUGIN_CONTENT
@@ -121,5 +127,13 @@ EXECUTABLE_PATH = Path(__file__).parent / \"$<TARGET_FILE_NAME:${PACK_WHL_TARGET
 	)
 	# make this target depend on the build target
 	add_dependencies (package_wheel_${PACK_WHL_TARGET_NAME} ${PACK_WHL_TARGET_NAME})
+
+	if (PACK_WHL_OUTPUT_VAR)
+		set (
+			${PACK_WHL_OUTPUT_VAR}
+			${DIST_DIR}
+			PARENT_SCOPE
+		)
+	endif ()
 
 endfunction ()
