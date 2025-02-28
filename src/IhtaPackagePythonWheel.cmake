@@ -75,11 +75,8 @@ build-backend = \"hatchling.build\"
 
 [project]
 name = \"${PACK_WHL_PACKAGE_NAME}\"
-authors = []
-description = \"My package description\"
-requires-python = \">=3.8\"
-license = {text = \"MIT\"}
-classifiers = []
+description = \"Package containing the ${PACK_WHL_TARGET_NAME} executable\"
+requires-python = \">=3.9\"
 version = \"${PACK_WHL_VERSION}\"
 
 [tool.hatch.build.targets.wheel.hooks.custom]
