@@ -1,15 +1,14 @@
-cmake_minimum_required (VERSION 3.20 FATAL_ERROR)
+cmake_minimum_required (VERSION 3.21 FATAL_ERROR)
 
 include_guard ()
 
 include (${CMAKE_CURRENT_LIST_DIR}/InitProject.cmake)
 
 # Check for CPM
-# set (CPM_DOWNLOAD_VERSION 0.40.5)
-set(CPM_DOWNLOAD_VERSION 0.40.5)
+set (CPM_DOWNLOAD_VERSION 0.40.5)
 file (GLOB CPM_MODULE_LOCATIONS ${CMAKE_BINARY_DIR}/cmake/CPM*.cmake)
 
-set(CPM_NEEDS_DOWNLOAD FALSE)
+set (CPM_NEEDS_DOWNLOAD FALSE)
 
 if (NOT CPM_MODULE_LOCATIONS)
 	set (CPM_NEEDS_DOWNLOAD TRUE)
@@ -37,6 +36,7 @@ include (${CMAKE_CURRENT_LIST_DIR}/GetCommonLibraries.cmake)
 include (${CMAKE_CURRENT_LIST_DIR}/BuildDoc.cmake)
 include (${CMAKE_CURRENT_LIST_DIR}/IhtaAddTest.cmake)
 include (${CMAKE_CURRENT_LIST_DIR}/IhtaAddLibrary.cmake)
+include (${CMAKE_CURRENT_LIST_DIR}/IhtaPackagePythonWheel.cmake)
 
 macro (find_package)
 
