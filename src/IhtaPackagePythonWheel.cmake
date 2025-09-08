@@ -86,6 +86,9 @@ description = \"Package containing the ${PACK_WHL_TARGET_NAME} executable\"
 requires-python = \">=3.9\"
 version = \"${PACK_WHL_VERSION}\"
 
+[project.scripts]
+${PACK_WHL_TARGET_NAME} = \"${PACK_WHL_PACKAGE_NAME}:${PACK_WHL_TARGET_NAME}\"
+
 [tool.hatch.build.targets.wheel.hooks.custom]
 path = \"builder_plugin.py\"
 	"
@@ -95,9 +98,17 @@ path = \"builder_plugin.py\"
 		GENERATE
 		OUTPUT ${PACKAGE_WORKING_DIR}/src/${PACK_WHL_PACKAGE_NAME}/__init__.py
 		CONTENT "from pathlib import Path
+import subprocess
+import sys
 
 EXECUTABLE_PATH = Path(__file__).parent / \"$<TARGET_FILE_NAME:${PACK_WHL_TARGET_NAME}>\"
-__version__ = \"${PACK_WHL_VERSION}\""
+__version__ = \"${PACK_WHL_VERSION}\"
+
+def ${PACK_WHL_TARGET_NAME}():
+	if not EXECUTABLE_PATH.exists():
+		raise FileNotFoundError(f\"Executable not found: {EXECUTABLE_PATH}\")
+	raise SystemExit(subprocess.call([str(EXECUTABLE_PATH)] + sys.argv[1:], close_fds=False))
+"
 	)
 	file (
 		GENERATE
