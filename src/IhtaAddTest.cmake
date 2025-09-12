@@ -105,7 +105,7 @@ macro (ihta_add_test)
 
 	target_link_libraries (${IHTA_ADD_TEST_NAME} PRIVATE Catch2::Catch2WithMain ${IHTA_ADD_TEST_TEST_TARGET})
 
-	target_compile_features (${IHTA_ADD_TEST_NAME} PUBLIC cxx_std_17)
+	target_compile_features (${IHTA_ADD_TEST_NAME} PUBLIC cxx_std_20)
 
 	set_property (TARGET ${IHTA_ADD_TEST_NAME} PROPERTY FOLDER "UnitTest/${IHTA_ADD_TEST_IDE_FOLDER}")
 

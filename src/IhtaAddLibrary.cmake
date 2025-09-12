@@ -197,7 +197,7 @@ macro (ihta_add_library)
 		)
 
 		# Required compiler features
-		target_compile_features (${IHTA_ADD_LIB_NAME} PUBLIC cxx_std_17)
+		target_compile_features (${IHTA_ADD_LIB_NAME} PUBLIC cxx_std_20)
 
 		# If build out of parent project, add parent folder library to parent project folder
 		if (NOT CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
@@ -227,7 +227,7 @@ macro (ihta_add_library)
 	)
 
 	# Required compiler features
-	target_compile_features (${IHTA_ADD_LIB_TARGET} PUBLIC cxx_std_17)
+	target_compile_features (${IHTA_ADD_LIB_TARGET} PUBLIC cxx_std_20)
 
 	# If build out of parent project, add parent folder library to parent project folder
 	if (NOT CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
