@@ -123,7 +123,7 @@ def ${PACK_WHL_TARGET_NAME}():
 
 	# Define packaging target
 	add_custom_target (
-		package_wheel_${PACK_WHL_TARGET_NAME}
+		package_wheel_${PACK_WHL_TARGET_NAME} ALL
 		# Ensure package directory exists
 		COMMAND ${CMAKE_COMMAND} -E make_directory "${PACKAGE_WORKING_DIR}"
 		# Copy executable to package directory
