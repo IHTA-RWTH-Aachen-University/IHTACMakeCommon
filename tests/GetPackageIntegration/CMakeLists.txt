@@ -1,0 +1,50 @@
+cmake_minimum_required (VERSION 3.21)
+project (GetPackageIntegration LANGUAGES NONE)
+
+# Supply an existing CPM module so this integration test stays offline.
+if (NOT EXISTS "${CPM_MODULE}")
+	message (FATAL_ERROR "Set CPM_MODULE to a downloaded CPM.cmake file")
+endif ()
+include ("${CPM_MODULE}")
+include ("${CMAKE_CURRENT_LIST_DIR}/../../src/IhtaPackageRegistry.cmake")
+
+file (MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/inner" "${CMAKE_CURRENT_BINARY_DIR}/outer")
+file (WRITE "${CMAKE_CURRENT_BINARY_DIR}/inner/CMakeLists.txt" [=[
+project(Inner LANGUAGES NONE)
+add_library(ProbeInner INTERFACE)
+]=])
+file (WRITE "${CMAKE_CURRENT_BINARY_DIR}/outer/CMakeLists.txt" [=[
+project(Outer LANGUAGES NONE)
+IHTAGetPackage(Inner)
+if(NOT Inner_ADDED OR NOT TARGET ProbeInner)
+    message(FATAL_ERROR "Nested CPM request failed")
+endif()
+add_library(ProbeOuter INTERFACE)
+]=])
+ihta_register_package (NAME Inner SOURCE_DIR "${CMAKE_CURRENT_BINARY_DIR}/inner")
+ihta_register_package (NAME Outer SOURCE_DIR "${CMAKE_CURRENT_BINARY_DIR}/outer")
+IHTAGetPackage (outer)
+if (NOT Outer_ADDED OR NOT TARGET ProbeOuter OR NOT Outer_SOURCE_DIR STREQUAL "${CMAKE_CURRENT_BINARY_DIR}/outer"
+	OR NOT IS_DIRECTORY "${Outer_BINARY_DIR}")
+	message (FATAL_ERROR "CPM outputs did not reach the consumer")
+endif ()
+IHTAGetPackage (Outer)
+if (Outer_ADDED OR NOT Outer_SOURCE_DIR STREQUAL "${CMAKE_CURRENT_BINARY_DIR}/outer")
+	message (FATAL_ERROR "Repeated request did not preserve CPM behavior")
+endif ()
+
+# Registered remote packages must still respect CPM's local source override.
+file (MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/eigen")
+file (WRITE "${CMAKE_CURRENT_BINARY_DIR}/eigen/CMakeLists.txt" [=[
+project(Eigen LANGUAGES NONE)
+if(NOT PROBE_OPTION STREQUAL "enabled")
+    message(FATAL_ERROR "Consumer options did not reach the package")
+endif()
+add_library(ProbeEigen INTERFACE)
+]=])
+set (CPM_eigen_SOURCE "${CMAKE_CURRENT_BINARY_DIR}/eigen")
+IHTAGetPackage (EIGEN OPTIONS "PROBE_OPTION enabled")
+if (NOT eigen_ADDED OR NOT TARGET ProbeEigen)
+	message (FATAL_ERROR "Local source override failed")
+endif ()
+message (STATUS "Real CPM nested requests, outputs, reuse and local overrides passed")

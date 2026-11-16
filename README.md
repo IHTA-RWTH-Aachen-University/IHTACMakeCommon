@@ -17,6 +17,48 @@ A collection of CMake helper functions and tools that are common to all IHTA C++
 
 ## Usage
 
+### Central package catalog
+
+`src/IhtaPackageRegistry.cmake` holds the source and version of managed packages.
+It currently covers Eigen, gRPC, Catch2 and Format.cmake. Loading the catalog only
+registers packages; each consumer requests dependencies when needed:
+
+```cmake
+IHTAGetPackage (eigen OPTIONS "EIGEN_BUILD_DOC OFF" "BUILD_TESTING OFF")
+```
+
+Names are matched without case sensitivity; CPM output variables use the catalog's
+canonical name (`eigen_SOURCE_DIR`, `eigen_BINARY_DIR`, `eigen_ADDED`). Build options,
+patches and target setup remain with the consumer. Source/version overrides on a
+registered request are rejected: update the catalog to change the shared revision.
+CPM continues to handle repeated requests and local source/cache overrides.
+
+To manage another package, add `ihta_register_package (NAME ... <CPM source/version
+arguments>)` to the catalog and replace its consumer declarations. Registrations
+are global and conflicting registrations fail. The registered names are available
+through `get_property (packages GLOBAL PROPERTY IHTA_KNOWN_PACKAGES)`.
+This registry does not change `AVAILABLE_SUB_PROJECTS` or suppress `find_package`.
+
+Unknown packages can use the normal CPM shorthand or full argument form:
+
+```cmake
+IHTAGetPackage ("gh:owner/package#v1.0")
+IHTAGetPackage (NAME other GITHUB_REPOSITORY owner/other VERSION 1.0)
+```
+
+Keep system/tool lookups and the initial IHTACMakeCommon bootstrap as they are.
+Packages with conflicting revisions or custom setup can be migrated separately.
+
+Run the offline registry checks with `cmake -P tests/GetPackage.cmake`.
+To also test nested acquisition, repeated requests, output variables and local
+source overrides with real CPM, use an existing downloaded module:
+
+```sh
+cmake -S tests/GetPackageIntegration -B build/package-registry-test -DCPM_MODULE=/absolute/path/to/CPM.cmake
+```
+
+### Project setup
+
 Here is an example of the usage:
 
 ```cmake

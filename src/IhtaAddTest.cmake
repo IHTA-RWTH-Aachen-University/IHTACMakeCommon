@@ -64,10 +64,8 @@ macro (ihta_add_test)
 	endif ()
 
 	# Add required packages
-	CPMAddPackage (
-		NAME catch2
-		GITHUB_REPOSITORY catchorg/Catch2
-		VERSION 3.1.0
+	IHTAGetPackage (
+		catch2
 		OPTIONS "CATCH_INSTALL_DOCS OFF" "BUILD_SHARED_LIBS OFF"
 	)
 
