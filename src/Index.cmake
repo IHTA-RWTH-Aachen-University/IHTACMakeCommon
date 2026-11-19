@@ -32,6 +32,9 @@ endif ()
 
 include (${CPM_MODULE_LOCATION})
 
+# This is a workaround unil all 3rd party libraries are updated to support newer CMake versions.
+set(CMAKE_POLICY_VERSION_MINIMUM 3.5 CACHE STRING "" FORCE)
+
 include (${CMAKE_CURRENT_LIST_DIR}/GetCommonLibraries.cmake)
 include (${CMAKE_CURRENT_LIST_DIR}/BuildDoc.cmake)
 include (${CMAKE_CURRENT_LIST_DIR}/IhtaAddTest.cmake)
