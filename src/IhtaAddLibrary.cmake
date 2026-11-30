@@ -229,6 +229,13 @@ macro (ihta_add_library)
 	# Required compiler features
 	target_compile_features (${IHTA_ADD_LIB_TARGET} PUBLIC cxx_std_20)
 
+	# On unix systems, if the library is static, set the position independent code property to true
+	if (UNIX AND DEFINED IHTA_ADD_LIB_LIBRARY_TYPE)
+		if (${IHTA_ADD_LIB_LIBRARY_TYPE} MATCHES "STATIC")
+			set_property (TARGET ${IHTA_ADD_LIB_TARGET} PROPERTY POSITION_INDEPENDENT_CODE ON)
+		endif ()
+	endif ()
+
 	# If build out of parent project, add parent folder library to parent project folder
 	if (NOT CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
 		set_property (TARGET ${IHTA_ADD_LIB_TARGET} PROPERTY FOLDER ${IHTA_ADD_LIB_IDE_FOLDER})
