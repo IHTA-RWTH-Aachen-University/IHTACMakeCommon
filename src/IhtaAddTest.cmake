@@ -67,7 +67,7 @@ macro (ihta_add_test)
 	CPMAddPackage (
 		NAME catch2
 		GITHUB_REPOSITORY catchorg/Catch2
-		VERSION 3.1.0
+		VERSION 3.16.1
 		OPTIONS "CATCH_INSTALL_DOCS OFF" "BUILD_SHARED_LIBS OFF"
 	)
 
@@ -76,7 +76,7 @@ macro (ihta_add_test)
 	CPMAddPackage (
 		NAME FakeIt
 		GITHUB_REPOSITORY eranpeer/FakeIt
-		GIT_TAG 2.3.0
+		GIT_TAG 2.5.0
 		DOWNLOAD_ONLY ON
 	)
 
