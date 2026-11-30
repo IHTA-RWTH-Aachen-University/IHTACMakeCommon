@@ -4,7 +4,8 @@ include_guard ()
 ..command:: ihta_add_test
 
 	Macro to create a unit test executable target including the option to add
-	code coverage using OpenCppCoverage.
+	code coverage using OpenCppCoverage on Windows or compiler instrumentation
+	on Unix with GNU or Clang.
 
 	This uses catch2 and FakeIt for the unit testing and mocking respectively.
 
@@ -106,6 +107,15 @@ macro (ihta_add_test)
 	target_link_libraries (${IHTA_ADD_TEST_NAME} PRIVATE Catch2::Catch2WithMain ${IHTA_ADD_TEST_TEST_TARGET})
 
 	target_compile_features (${IHTA_ADD_TEST_NAME} PUBLIC cxx_std_20)
+
+	if (IHTA_COMMON_ENABLE_CODE_COVERAGE AND UNIX AND (CMAKE_CXX_COMPILER_ID STREQUAL "GNU" OR CMAKE_CXX_COMPILER_ID MATCHES "Clang"))
+		target_compile_options (${IHTA_ADD_TEST_NAME} PRIVATE --coverage -O0 -g)
+		target_link_options (${IHTA_ADD_TEST_NAME} PRIVATE --coverage)
+
+		if (DEFINED IHTA_ADD_TEST_TEST_TARGET)
+			target_compile_options (${IHTA_ADD_TEST_TEST_TARGET} PRIVATE --coverage -O0 -g)
+		endif ()
+	endif ()
 
 	set_property (TARGET ${IHTA_ADD_TEST_NAME} PROPERTY FOLDER "UnitTest/${IHTA_ADD_TEST_IDE_FOLDER}")
 
