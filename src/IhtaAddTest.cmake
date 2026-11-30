@@ -114,6 +114,7 @@ macro (ihta_add_test)
 
 		if (DEFINED IHTA_ADD_TEST_TEST_TARGET)
 			target_compile_options (${IHTA_ADD_TEST_TEST_TARGET} PRIVATE --coverage -O0 -g)
+			target_link_options (${IHTA_ADD_TEST_TEST_TARGET} PRIVATE --coverage)
 		endif ()
 	endif ()
 
