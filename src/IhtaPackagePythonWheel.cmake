@@ -143,12 +143,12 @@ import sys
 
 dist_dir = Path(sys.argv[1])
 wheels = list(dist_dir.glob(\"*.whl\"))
-if len(wheels) != 1:
-	raise RuntimeError(f\"Expected exactly one wheel in {dist_dir}, found {len(wheels)}\")
-subprocess.run(
-	[sys.executable, \"-m\", \"auditwheel\", \"repair\", \"--wheel-dir\", str(dist_dir / \"manylinux\"), str(wheels[0])],
-	check=True,
-)
+wheels = [w for w in wheels if not \"manylinux\" in w.name]
+for wheel in wheels:
+	subprocess.run(
+		[sys.executable, \"-m\", \"auditwheel\", \"repair\", \"--wheel-dir\", str(dist_dir), str(wheel)],
+		check=True,
+	)
 "
 		)
 		file (
