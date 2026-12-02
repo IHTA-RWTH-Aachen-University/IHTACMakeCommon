@@ -39,5 +39,7 @@ macro (init_project)
 		set_property (GLOBAL PROPERTY USE_FOLDERS ON)
 	endif ()
 
+	include(GNUInstallDirs)
+
 	enable_testing ()
 endmacro ()
