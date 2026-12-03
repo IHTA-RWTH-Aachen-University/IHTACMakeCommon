@@ -30,6 +30,11 @@ include_guard ()
 
 		Name of the variable to store the output directory of the wheel package.
 
+	Linux wheels are repaired with auditwheel and placed in ``dist/manylinux``.
+	Linked non-system runtime libraries are copied beside the executable and use
+	``$ORIGIN`` for lookup. Build in the desired manylinux environment to produce
+	a compatible wheel.
+
 #]=======================================================================]
 function (ihta_package_python_wheel)
 	set (options)
@@ -52,6 +57,110 @@ function (ihta_package_python_wheel)
 	set (PACKAGE_WORKING_DIR ${PACKAGE_WHL_BASE_DIR}/${PACK_WHL_PACKAGE_NAME})
 	set (PACKAGE_INIT_DIR ${PACKAGE_WORKING_DIR}/src/${PACK_WHL_PACKAGE_NAME})
 	set (DIST_DIR ${PACKAGE_WORKING_DIR}/dist)
+	set (PACKAGE_OUTPUT_DIR ${DIST_DIR})
+	set (PACKAGE_AUDITWHEEL_COMMAND)
+	set (PACKAGE_RUNTIME_DEPENDENCY_COMMAND)
+	set (PACKAGE_PURE_PYTHON True)
+
+	if (WIN32)
+		set (
+			PACKAGE_RUNTIME_DEPENDENCY_COMMAND
+			COMMAND ${CMAKE_COMMAND} -E copy -t "${PACKAGE_INIT_DIR}" $<TARGET_RUNTIME_DLLS:${PACK_WHL_TARGET_NAME}>
+		)
+	elseif (CMAKE_SYSTEM_NAME STREQUAL "Linux")
+		set (PACKAGE_PURE_PYTHON False)
+		set (PACKAGE_OUTPUT_DIR ${DIST_DIR}/manylinux)
+		find_program (PATCHELF_EXECUTABLE patchelf REQUIRED)
+		set (
+			PACKAGE_RUNTIME_DEPENDENCY_SCRIPT_CONTENT
+			"if(NOT EXISTS \"\${EXECUTABLE}\")
+	message(FATAL_ERROR \"Executable not found: \${EXECUTABLE}\")
+endif()
+
+file(MAKE_DIRECTORY \"\${DESTINATION}\")
+file(GET_RUNTIME_DEPENDENCIES
+	EXECUTABLES \"\${EXECUTABLE}\"
+	RESOLVED_DEPENDENCIES_VAR resolved_dependencies
+	UNRESOLVED_DEPENDENCIES_VAR unresolved_dependencies
+	POST_EXCLUDE_REGEXES
+		\"^/lib(/|$)\"
+		\"^/lib64(/|$)\"
+		\"^/usr/lib(/|$)\"
+		\"^/usr/lib64(/|$)\"
+)
+
+if(unresolved_dependencies)
+	message(FATAL_ERROR \"Unresolved runtime dependencies: \${unresolved_dependencies}\")
+endif()
+
+set(packaged_files \"\${PACKAGED_EXECUTABLE}\")
+foreach(dependency IN LISTS resolved_dependencies)
+	file(INSTALL
+		DESTINATION \"\${DESTINATION}\"
+		TYPE SHARED_LIBRARY
+		FOLLOW_SYMLINK_CHAIN
+		FILES \"\${dependency}\"
+	)
+	file(REAL_PATH \"\${dependency}\" real_dependency)
+	get_filename_component(dependency_filename \"\${real_dependency}\" NAME)
+	list(APPEND packaged_files \"\${DESTINATION}/\${dependency_filename}\")
+endforeach()
+list(REMOVE_DUPLICATES packaged_files)
+
+foreach(packaged_file IN LISTS packaged_files)
+	if(NOT EXISTS \"\${packaged_file}\")
+		message(FATAL_ERROR \"Packaged runtime file not found: \${packaged_file}\")
+	endif()
+	execute_process(
+		COMMAND \"\${PATCHELF_EXECUTABLE}\" --set-rpath \"$ORIGIN\" \"\${packaged_file}\"
+		RESULT_VARIABLE patchelf_result
+	)
+	if(NOT patchelf_result EQUAL 0)
+		message(FATAL_ERROR \"Failed to set packaged runtime path on \${packaged_file}\")
+	endif()
+endforeach()
+"
+		)
+		file (
+			GENERATE
+			OUTPUT ${PACKAGE_WORKING_DIR}/package_runtime_dependencies.cmake
+			CONTENT "${PACKAGE_RUNTIME_DEPENDENCY_SCRIPT_CONTENT}"
+		)
+		set (
+			PACKAGE_RUNTIME_DEPENDENCY_COMMAND
+			COMMAND ${CMAKE_COMMAND}
+				"-DEXECUTABLE=$<TARGET_FILE:${PACK_WHL_TARGET_NAME}>"
+				"-DPACKAGED_EXECUTABLE=${PACKAGE_INIT_DIR}/$<TARGET_FILE_NAME:${PACK_WHL_TARGET_NAME}>"
+				"-DDESTINATION=${PACKAGE_INIT_DIR}"
+				"-DPATCHELF_EXECUTABLE=${PATCHELF_EXECUTABLE}"
+				-P ${PACKAGE_WORKING_DIR}/package_runtime_dependencies.cmake
+		)
+		set (
+			AUDITWHEEL_SCRIPT_CONTENT
+			"from pathlib import Path
+import subprocess
+import sys
+
+dist_dir = Path(sys.argv[1])
+wheels = list(dist_dir.glob(\"*linux*.whl\"))
+wheels = [w for w in wheels if not \"manylinux\" in w.name]
+for wheel in wheels:
+	subprocess.run(
+		[sys.executable, \"-m\", \"auditwheel\", \"repair\", \"--wheel-dir\", str(dist_dir), str(wheel)],
+		check=True,
+	)
+"
+		)
+		file (
+			GENERATE
+			OUTPUT ${PACKAGE_WORKING_DIR}/repair_wheel.py
+			CONTENT "${AUDITWHEEL_SCRIPT_CONTENT}"
+		)
+		set (
+			PACKAGE_AUDITWHEEL_COMMAND
+			COMMAND ${Python3_EXECUTABLE} ${PACKAGE_WORKING_DIR}/repair_wheel.py ${DIST_DIR}
+		)
+	endif ()
 
 	set (
 		BUILDER_PLUGIN_CONTENT
@@ -71,6 +180,13 @@ class CustomBuildHook(BuildHookInterface):
 
 		build_data["tag"] = f"py3-none-{platform_tag}"
 	]]
+	)
+	string (
+		REPLACE
+		"build_data[\"pure_python\"] = True"
+		"build_data[\"pure_python\"] = ${PACKAGE_PURE_PYTHON}"
+		BUILDER_PLUGIN_CONTENT
+		"${BUILDER_PLUGIN_CONTENT}"
 	)
 
 	set (
@@ -121,20 +237,29 @@ def ${PACK_WHL_TARGET_NAME}():
 		CONTENT "${PYPROJECT_CONTENT}"
 	)
 
+	set (PACKAGE_BUILD_TOOLS wheel build)
+	if (CMAKE_SYSTEM_NAME STREQUAL "Linux")
+		list (APPEND PACKAGE_BUILD_TOOLS auditwheel)
+	endif ()
+
 	# Define packaging target
 	add_custom_target (
 		package_wheel_${PACK_WHL_TARGET_NAME} ALL
 		# Ensure package directory exists
 		COMMAND ${CMAKE_COMMAND} -E make_directory "${PACKAGE_WORKING_DIR}"
+		COMMAND ${CMAKE_COMMAND} -E make_directory "${PACKAGE_OUTPUT_DIR}"
+		COMMAND ${CMAKE_COMMAND} -E make_directory "${PACKAGE_INIT_DIR}"
 		# Copy executable to package directory
 		COMMAND ${CMAKE_COMMAND} -E copy "$<TARGET_FILE:${PACK_WHL_TARGET_NAME}>"
 				"${PACKAGE_INIT_DIR}/$<TARGET_FILE_NAME:${PACK_WHL_TARGET_NAME}>"
-		# copy all shared libraries to the package directory
-		COMMAND ${CMAKE_COMMAND} -E copy -t ${PACKAGE_INIT_DIR} $<TARGET_RUNTIME_DLLS:${PACK_WHL_TARGET_NAME}>
+		# Stage linked runtime dependencies and apply a wheel-relative Linux RPATH.
+		${PACKAGE_RUNTIME_DEPENDENCY_COMMAND}
 		# Ensure wheel is installed
-		COMMAND ${Python3_EXECUTABLE} -m pip install --upgrade wheel build
+		COMMAND ${Python3_EXECUTABLE} -m pip install --upgrade ${PACKAGE_BUILD_TOOLS}
 		# Build the wheel using pyproject.toml
 		COMMAND ${Python3_EXECUTABLE} -m build --wheel
+		# Bundle Linux shared-library dependencies and assign the manylinux tag
+		${PACKAGE_AUDITWHEEL_COMMAND}
 		WORKING_DIRECTORY "${PACKAGE_WORKING_DIR}"
 		COMMENT "Generating Python wheel for ${PACK_WHL_TARGET_NAME} ..."
 		COMMAND_EXPAND_LISTS
@@ -148,7 +273,7 @@ def ${PACK_WHL_TARGET_NAME}():
 	if (PACK_WHL_OUTPUT_VAR)
 		set (
 			${PACK_WHL_OUTPUT_VAR}
-			${DIST_DIR}
+			${PACKAGE_OUTPUT_DIR}
 			PARENT_SCOPE
 		)
 	endif ()
