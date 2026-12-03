@@ -142,7 +142,7 @@ import subprocess
 import sys
 
 dist_dir = Path(sys.argv[1])
-wheels = list(dist_dir.glob(\"*.whl\"))
+wheels = list(dist_dir.glob(\"*linux*.whl\"))
 wheels = [w for w in wheels if not \"manylinux\" in w.name]
 for wheel in wheels:
 	subprocess.run(
