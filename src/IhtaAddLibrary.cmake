@@ -229,6 +229,10 @@ macro (ihta_add_library)
 	# Required compiler features
 	target_compile_features (${IHTA_ADD_LIB_TARGET} PUBLIC cxx_std_20)
 
+	if (UNIX AND NOT APPLE)
+		set_property (TARGET ${IHTA_ADD_LIB_TARGET} PROPERTY INSTALL_RPATH "$ORIGIN")
+	endif ()
+
 	# On unix systems, if the library is static, set the position independent code property to true
 	if (UNIX AND DEFINED IHTA_ADD_LIB_LIBRARY_TYPE)
 		if (${IHTA_ADD_LIB_LIBRARY_TYPE} MATCHES "STATIC")
