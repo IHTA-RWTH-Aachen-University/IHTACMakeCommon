@@ -40,5 +40,5 @@ include (${CMAKE_CURRENT_LIST_DIR}/BuildDoc.cmake)
 include (${CMAKE_CURRENT_LIST_DIR}/IhtaAddTest.cmake)
 include (${CMAKE_CURRENT_LIST_DIR}/IhtaAddLibrary.cmake)
 include (${CMAKE_CURRENT_LIST_DIR}/IhtaPackagePythonWheel.cmake)
-
+include (${CMAKE_CURRENT_LIST_DIR}/InstallRuntimeDeps.cmake)
 include (${CMAKE_CURRENT_LIST_DIR}/IhtaFindPackage.cmake)
