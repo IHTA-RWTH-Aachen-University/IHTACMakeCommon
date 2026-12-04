@@ -1,31 +1,37 @@
 include_guard ()
 
 function (install_runtime_dependencies target destination component)
-	if (WIN32)
-		install (TARGETS ${target} RUNTIME_DEPENDENCY_SET ${target}_runtime_dependencies
-				 RUNTIME DESTINATION ${destination} COMPONENT ${component}
-		)
+	install (TARGETS ${target} RUNTIME DESTINATION ${destination} COMPONENT ${component})
 
-		install (
-			RUNTIME_DEPENDENCY_SET
-			${target}_runtime_dependencies
-			POST_EXCLUDE_REGEXES
-			Windows
-			WINDOWS
-			PRE_EXCLUDE_REGEXES
-			api-ms-win-crt
-			RUNTIME
-			DESTINATION
-			${destination}
-			COMPONENT
-			${component}
+	if (UNIX AND NOT APPLE)
+		set_property (TARGET ${PROJECT_NAME} PROPERTY INSTALL_RPATH "$ORIGIN")
+	endif ()
+
+	if (WIN32)
+		set (_runtime_dependency_filters "PRE_EXCLUDE_REGEXES \"api-ms-win-crt\"
+				POST_EXCLUDE_REGEXES \"Windows\" \"WINDOWS\""
 		)
 	elseif (UNIX AND NOT APPLE)
-		set_property (TARGET ${PROJECT_NAME} PROPERTY INSTALL_RPATH "$ORIGIN")
+		set (
+			_runtime_dependency_filters
+			"PRE_EXCLUDE_REGEXES
+				\"^linux-vdso\"
+				\"^ld-linux\"
+				\"^libc[.]so\"
+				\"^libm[.]so\"
+				\"^libpthread[.]so\"
+				\"^libdl[.]so\"
+				\"^librt[.]so\"
+				\"^libutil[.]so\"
+				\"^libresolv[.]so\"
+				\"^libnss_\"
+				\"^libanl[.]so\"
+				POST_EXCLUDE_REGEXES \"^/(usr/)?lib(64)?/\""
+		)
+	endif ()
 
-		install (TARGETS ${target} RUNTIME DESTINATION ${destination} COMPONENT ${component})
-
-		# Runtime dependency sets omit non-imported shared libraries from the build tree.
+	if (WIN32 OR (UNIX AND NOT APPLE))
+		# Scan the target binary to include non-imported shared libraries from the build tree.
 		install (
 			CODE "file (
 					GET_RUNTIME_DEPENDENCIES
@@ -33,19 +39,7 @@ function (install_runtime_dependencies target destination component)
 					\"$<TARGET_FILE:${target}>\"
 					RESOLVED_DEPENDENCIES_VAR _r_deps
 					UNRESOLVED_DEPENDENCIES_VAR _u_deps
-					PRE_EXCLUDE_REGEXES
-					\"^linux-vdso\"
-					\"^ld-linux\"
-					\"^libc[.]so\"
-					\"^libm[.]so\"
-					\"^libpthread[.]so\"
-					\"^libdl[.]so\"
-					\"^librt[.]so\"
-					\"^libutil[.]so\"
-					\"^libresolv[.]so\"
-					\"^libnss_\"
-					\"^libanl[.]so\"
-					POST_EXCLUDE_REGEXES \"^/(usr/)?lib(64)?/\"
+					${_runtime_dependency_filters}
 				)
 				foreach (_file \${_r_deps})
 					file (
@@ -60,7 +54,5 @@ function (install_runtime_dependencies target destination component)
 				endif ()"
 			COMPONENT ${component}
 		)
-	else ()
-		install (TARGETS ${target} RUNTIME DESTINATION ${destination} COMPONENT ${component})
 	endif ()
 endfunction ()
